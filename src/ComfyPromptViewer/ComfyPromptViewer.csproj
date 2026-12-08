@@ -8,19 +8,22 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ServerGarbageCollection>false</ServerGarbageCollection>
-    <!-- The published app is trimmed, so all of it is JIT-compiled at launch. With the JIT's profiling tier off, a
-         cold prompt scan of 4,900 files measured 2.3 s instead of 3.7 s, at no change in binary size. -->
+    <!-- Published builds are native AOT: on an 11k-image folder, idle RSS 278 -> 239 MB (GPU) and 209 -> 154 MB
+         (software rendering) against the JIT build. Skia and HarfBuzz stay separate native libraries beside it. -->
+    <PublishAot>true</PublishAot>
+    <!-- JIT builds only (dotnet run, tests): with the profiling tier off, a cold prompt scan of 4,900 files measured
+         2.3 s instead of 3.7 s. -->
     <TieredPGO>false</TieredPGO>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <!-- LiteDB emits an assembly-level trim warning; MetadataIndex uses explicit BsonDocument mapping and is covered by ComfyPromptViewer.Tests. -->
-    <NoWarn>$(NoWarn);IL2104</NoWarn>
+    <!-- LiteDB emits assembly-level trim and AOT warnings; MetadataIndex uses explicit BsonDocument mapping and is covered by ComfyPromptViewer.Tests. -->
+    <NoWarn>$(NoWarn);IL2104;IL3053</NoWarn>
   </PropertyGroup>
 
   <!-- Self-contained builds embed exactly this runtime, so THIRD-PARTY-NOTICES.md can name it. When bumping it,
        replace third-party/DotNet-Runtime-THIRD-PARTY-NOTICES.txt with the new runtime pack's
        THIRD-PARTY-NOTICES.TXT and update the version in THIRD-PARTY-NOTICES.md. -->
   <PropertyGroup Condition="'$(SelfContained)' == 'true'">
-    <RuntimeFrameworkVersion>10.0.11</RuntimeFrameworkVersion>
+    <RuntimeFrameworkVersion>10.0.15</RuntimeFrameworkVersion>
   </PropertyGroup>
 
   <ItemGroup>

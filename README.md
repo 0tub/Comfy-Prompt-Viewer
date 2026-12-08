@@ -56,7 +56,7 @@ portrait cinematic -watermark
 ## Getting Started
 
 ### Download a Release
-Download the latest self-contained packaged build from the [GitHub Releases page](https://github.com/0tub/Comfy-Prompt-Viewer/releases). Packaged builds do not require a separate .NET installation.
+Download the zip for your platform from the [GitHub Releases page](https://github.com/0tub/Comfy-Prompt-Viewer/releases), extract it, and run `ComfyPromptViewer` from the extracted folder (it needs the libraries beside it). Packaged builds do not require a separate .NET installation.
 
 ### Video Support
 
@@ -81,8 +81,9 @@ dotnet run --project src\ComfyPromptViewer\ComfyPromptViewer.csproj
 Turn on **Low-memory rendering** under the menu's Advanced Maintenance section (takes effect after a restart), or set `COMFYPROMPTVIEWER_SOFTWARE_RENDERING=1` before launching, to render on the CPU instead of the GPU. On Linux this used about 100 MB less memory in testing, at the cost of more CPU while scrolling.
 
 ### Build Standalone Executables
-- **Windows**: Run `.\publish.ps1` (outputs `src\ComfyPromptViewer\bin\Release\net10.0\win-x64\publish\ComfyPromptViewer.exe`)
-- **Linux**: Run `./publish.sh` (outputs `src/ComfyPromptViewer/bin/Release/net10.0/linux-x64/publish/ComfyPromptViewer`)
+Builds are native AOT; ship the whole publish folder.
+- **Windows**: Run `.\publish.ps1` (outputs `src\ComfyPromptViewer\bin\Release\net10.0\win-x64\publish\`; needs the Visual Studio C++ build tools)
+- **Linux**: Run `./publish.sh` (outputs `src/ComfyPromptViewer/bin/Release/net10.0/linux-x64/publish/`; needs `clang` and zlib headers)
 
 ### Checks
 

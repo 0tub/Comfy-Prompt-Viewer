@@ -25,23 +25,15 @@
 
                 <StackPanel Grid.Column="1" Spacing="0" VerticalAlignment="Center" Margin="6,0,0,0">
                     <TextBlock Text="{Binding FolderTitle}" Foreground="{DynamicResource TextPrimary}" FontFamily="{DynamicResource FontHeading}" FontSize="17" FontWeight="SemiBold" FontStyle="Normal" TextTrimming="CharacterEllipsis" />
-                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                        <TextBlock Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontMono}" FontSize="11" FontWeight="Normal" Text="{Binding FolderPath}" TextTrimming="PrefixCharacterEllipsis" VerticalAlignment="Center" />
-                        <Button Content="Copy path"
-                                Command="{Binding CopyPathCommand}"
-                                AutomationProperties.Name="Copy full path"
-                                Height="18"
-                                Padding="6,0"
-                                FontSize="10"
-                                Background="{DynamicResource SurfaceElevated}"
-                                BorderBrush="{DynamicResource BorderSubtle}"
-                                BorderThickness="1"
-                                CornerRadius="3"
-                                Foreground="{DynamicResource TextMuted}"
-                                VerticalAlignment="Center"
-                                IsVisible="{Binding IsCopyPathVisible}"
-                                Margin="4,0,0,0" />
-                    </StackPanel>
+                    <TextBlock Classes="search-link"
+                               Foreground="{DynamicResource TextMuted}"
+                               FontFamily="{DynamicResource FontMono}"
+                               FontSize="11"
+                               Text="{Binding FolderPath}"
+                               TextTrimming="PrefixCharacterEllipsis"
+                               HorizontalAlignment="Left"
+                               Tapped="FolderPath_Tapped"
+                               ToolTip.Tip="Copy path" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -143,12 +135,8 @@
             <!-- Row 1: Sort, search, and tile density -->
             <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock Text="Sort by"
-                               Classes="muted"
-                               FontSize="12"
-                               FontWeight="Normal"
-                               VerticalAlignment="Center" />
                     <ComboBox SelectedIndex="{Binding SortIndex, Mode=TwoWay}"
+                              AutomationProperties.Name="Sort"
                               Width="130"
                               Height="30"
                               FontSize="12"
@@ -185,7 +173,7 @@
                     <TextBox Grid.Column="1"
                              Name="SearchTextBox"
                              Text="{Binding SearchText, Mode=TwoWay}"
-                             PlaceholderText="Search (use - to exclude, &quot;&quot; for exact)..."
+                             PlaceholderText="Search"
                              VerticalAlignment="Center"
                              HorizontalAlignment="Stretch"
                              Classes="search-box"
@@ -272,10 +260,6 @@
                 </Grid>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock Text="⛶"
-                               Foreground="{DynamicResource TextMuted}"
-                               FontSize="12"
-                               VerticalAlignment="Center" />
                     <Slider Width="120"
                             Minimum="{Binding TileSizeMin}"
                             Maximum="{Binding TileSizeMax}"
@@ -290,7 +274,7 @@
                                FontSize="11"
                                FontWeight="Normal"
                                VerticalAlignment="Center"
-                               Width="24"
+                               Width="36"
                                HorizontalAlignment="Right" />
                 </StackPanel>
             </Grid>

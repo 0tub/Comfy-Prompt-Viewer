@@ -99,9 +99,18 @@ public sealed class GalleryViewModel
         }
 
         var currentIndex = _activeItem is null ? -1 : Items.IndexOf(_activeItem);
-        var nextIndex = currentIndex < 0
-            ? (delta < 0 ? Items.Count - 1 : 0)
-            : Math.Clamp(currentIndex + delta, 0, Items.Count - 1);
+        if (currentIndex < 0)
+        {
+            return SelectByIndex(delta < 0 ? Items.Count - 1 : 0);
+        }
+
+        // A move off the edge of the grid stays put, except Down into a shorter last row, which lands on its
+        // last item. delta is one row for Up/Down, so index / delta is the row.
+        var nextIndex = currentIndex + delta;
+        if (nextIndex >= Items.Count && currentIndex / delta < (Items.Count - 1) / delta)
+        {
+            nextIndex = Items.Count - 1;
+        }
 
         return SelectByIndex(nextIndex);
     }

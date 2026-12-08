@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ir="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.ItemsRepeater"
-             xmlns:layout="clr-namespace:Avalonia.Layout;assembly=Avalonia.Controls.ItemsRepeater"
              xmlns:local="clr-namespace:ComfyPromptViewer"
              x:Class="ComfyPromptViewer.GalleryView"
              x:DataType="local:GalleryViewModel">
@@ -13,10 +12,7 @@
                  block and a short last row stays aligned with the columns above it. -->
             <ir:ItemsRepeater Name="GalleryItems" ItemsSource="{Binding Items}" Margin="10" HorizontalAlignment="Center">
                 <ir:ItemsRepeater.Layout>
-                    <layout:UniformGridLayout MinItemWidth="212"
-                                               MinItemHeight="212"
-                                               MinColumnSpacing="0"
-                                               MinRowSpacing="0" />
+                    <local:GalleryGridLayout />
                 </ir:ItemsRepeater.Layout>
                 <ir:ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="local:ImageItem">
@@ -97,10 +93,6 @@
                        FontSize="18"
                        HorizontalAlignment="Center"
                        FontWeight="Medium" />
-            <TextBlock Text="Try adjusting your search terms or exclusions."
-                       Foreground="{DynamicResource TextMuted}"
-                       FontSize="13"
-                       HorizontalAlignment="Center" />
         </StackPanel>
     </Panel>
 </UserControl>

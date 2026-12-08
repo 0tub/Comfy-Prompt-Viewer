@@ -13,9 +13,7 @@ namespace ComfyPromptViewer;
 public sealed class LargePreviewViewModel : ObservableObject
 {
     private static readonly TimeSpan LoadingIndicatorDelay = TimeSpan.FromMilliseconds(400);
-    private const string StillHint = "Arrows navigate  ·  Scroll to zoom  ·  Esc / Space / Enter close";
-    private const string VideoHint = "Arrows navigate  ·  Space pause  ·  M mute  ·  Esc / Enter close";
-    private const string NoVlcHint = "VLC not found  ·  install VLC to play videos (see README)  ·  Esc / Enter close";
+    private const string NoVlcText = "VLC not found  ·  install VLC to play videos";
 
     private readonly GenerationGate _videoGate = new();
     private readonly DispatcherTimer _videoTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
@@ -29,7 +27,7 @@ public sealed class LargePreviewViewModel : ObservableObject
     private bool _showLoading;
     private DispatcherTimer? _loadingTimer;
     private string _zoomText = "Fit";
-    private string _hint = StillHint;
+    private string? _videoUnavailableText;
     private bool _canGoPrevious;
     private bool _canGoNext;
     private bool _isVideoControlsVisible;
@@ -78,7 +76,7 @@ public sealed class LargePreviewViewModel : ObservableObject
             ? (_showLoading ? "Loading…" : _item.Metadata.DimensionsText)
             : $"{_item.Metadata.DimensionsText} - {_zoomText}";
 
-    public string Hint => _hint;
+    public string? VideoUnavailableText => _videoUnavailableText;
     public bool CanGoPrevious => _canGoPrevious;
     public bool CanGoNext => _canGoNext;
     public bool IsVideoControlsVisible => _isVideoControlsVisible;
@@ -117,7 +115,7 @@ public sealed class LargePreviewViewModel : ObservableObject
             return true;
         }
 
-        RefreshHint();
+        RefreshVideoUnavailableText();
         SyncVideo(item);
         return false;
     }
@@ -141,12 +139,10 @@ public sealed class LargePreviewViewModel : ObservableObject
         _loadingTimer.Start();
     }
 
-    private void RefreshHint()
+    private void RefreshVideoUnavailableText()
     {
-        var hint = _item is not { IsVideo: true }
-            ? StillHint
-            : VideoPlayback.IsKnownUnavailable ? NoVlcHint : VideoHint;
-        Set(ref _hint, hint, nameof(Hint));
+        var text = _item is { IsVideo: true } && VideoPlayback.IsKnownUnavailable ? NoVlcText : null;
+        Set(ref _videoUnavailableText, text, nameof(VideoUnavailableText));
     }
 
     // Called only once the item's still preview is showing, so the outgoing video keeps playing while the
@@ -174,7 +170,7 @@ public sealed class LargePreviewViewModel : ObservableObject
         if (opened is null)
         {
             // The first open is what finds out whether VLC loads.
-            RefreshHint();
+            RefreshVideoUnavailableText();
             return;
         }
 

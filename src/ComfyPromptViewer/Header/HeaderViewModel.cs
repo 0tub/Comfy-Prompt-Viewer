@@ -20,7 +20,6 @@ public sealed class HeaderViewModel : ObservableObject
     private DispatcherTimer? _searchTimer;
     private string _folderTitle = "Comfy Prompt Viewer";
     private string _folderPath = "Open an image folder to start scrolling.";
-    private bool _isCopyPathVisible;
     private string _countText = "0 images";
     private int _sortIndex = (int)SortMode.NewestFirst;
     private bool _includeSubfolders;
@@ -58,14 +57,13 @@ public sealed class HeaderViewModel : ObservableObject
 
     public string FolderTitle => _folderTitle;
     public string FolderPath => _folderPath;
-    public bool IsCopyPathVisible => _isCopyPathVisible;
     public string CountText => _countText;
     public bool IsClearCacheEnabled => !_maintenance.IsBusy;
     public bool HasSearchText => _searchText.Length > 0;
     public double TileSizeMin => MinTileSize;
     public double TileSizeMax => MaxTileSize;
     public double TileSizeTick => TileSizeStep;
-    public string TileSizeText => $"{_tileSize:0}";
+    public string TileSizeText => $"{_tileSize:0}px";
 
     // The combo boxes list the enum members in declaration order, so an index is the enum value. The setters
     // validate it, which keeps these casts total.
@@ -219,7 +217,8 @@ public sealed class HeaderViewModel : ObservableObject
     {
         var counts = total == filtered
             ? $"{total:n0} images"
-            : $"{filtered:n0} of {total} images";
+            : $"{filtered:n0} of {total:n0} images";
+
         var text = showScanProgress
             ? $"{counts} (Scanning prompts {loadedMetadata}/{total})"
             : counts;
@@ -243,7 +242,6 @@ public sealed class HeaderViewModel : ObservableObject
     {
         Set(ref _folderTitle, title, nameof(FolderTitle));
         Set(ref _folderPath, path, nameof(FolderPath));
-        Set(ref _isCopyPathVisible, true, nameof(IsCopyPathVisible));
     }
 
     internal void SetCountText(string text)

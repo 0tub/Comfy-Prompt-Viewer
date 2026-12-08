@@ -20,10 +20,8 @@ jobs:
         include:
           - target: win-x64
             os: windows-latest
-            suffix: .exe
           - target: linux-x64
             os: ubuntu-latest
-            suffix: ''
 
     steps:
     - name: Checkout repository
@@ -34,10 +32,14 @@ jobs:
       with:
         dotnet-version: '10.0.x'
 
+    - name: Install native AOT prerequisites
+      if: runner.os == 'Linux'
+      run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
     - name: Test
       run: dotnet test ComfyPromptViewer.sln -c Release
 
-    - name: Publish Standalone Binary
+    - name: Publish Native AOT Build
       shell: bash
       run: |
         VERSION_ARG=""
@@ -48,29 +50,22 @@ jobs:
           $VERSION_ARG \
           -c Release \
           -r ${{ matrix.target }} \
-          --self-contained true \
-          -p:PublishSingleFile=true \
-          -p:IncludeNativeLibrariesForSelfExtract=true \
-          -p:PublishTrimmed=true \
-          -p:EnableCompressionInSingleFile=true \
-          -p:DebugType=none \
-          -p:DebugSymbols=false
+          --self-contained true
 
-    # Clean native assets that might copy to publish folder, rename binary
+    # The executable needs the Skia and HarfBuzz libraries beside it, so the release is the folder, zipped.
     - name: Prepare Artifact
-      shell: bash
+      shell: pwsh
       run: |
-        cd src/ComfyPromptViewer/bin/Release/net10.0/${{ matrix.target }}/publish
-        rm -f *.pdb
-        rm -f *.so
-        mv ComfyPromptViewer${{ matrix.suffix }} ComfyPromptViewer-${{ matrix.target }}${{ matrix.suffix }}
+        $publish = "src/ComfyPromptViewer/bin/Release/net10.0/${{ matrix.target }}/publish"
+        Remove-Item "$publish/*.pdb", "$publish/*.dbg" -ErrorAction SilentlyContinue
+        Compress-Archive -Path "$publish/*" -DestinationPath "ComfyPromptViewer-${{ matrix.target }}.zip"
 
     # Upload compile-verified artifacts to the actions run (accessible for 90 days)
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
         name: ComfyPromptViewer-${{ matrix.target }}
-        path: src/ComfyPromptViewer/bin/Release/net10.0/${{ matrix.target }}/publish/ComfyPromptViewer-${{ matrix.target }}${{ matrix.suffix }}
+        path: ComfyPromptViewer-${{ matrix.target }}.zip
         retention-days: 14
 
   release:
@@ -89,8 +84,8 @@ jobs:
       uses: softprops/action-gh-release@v2
       with:
         files: |
-          ComfyPromptViewer-win-x64.exe
-          ComfyPromptViewer-linux-x64
+          ComfyPromptViewer-win-x64.zip
+          ComfyPromptViewer-linux-x64.zip
         generate_release_notes: true
         draft: false
         prerelease: false

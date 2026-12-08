@@ -112,11 +112,7 @@ public partial class GalleryView : UserControl
         _tileSize = tileSize;
         _tileItemExtent = tileSize + TileGap;
 
-        if (GalleryItems.Layout is Avalonia.Layout.UniformGridLayout uniformLayout)
-        {
-            uniformLayout.MinItemWidth = _tileItemExtent;
-            uniformLayout.MinItemHeight = _tileItemExtent;
-        }
+        ((GalleryGridLayout)GalleryItems.Layout!).ItemExtent = _tileItemExtent;
 
         if (Application.Current is { } application)
         {

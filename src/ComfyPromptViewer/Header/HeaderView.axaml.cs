@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 
@@ -43,6 +44,11 @@ public partial class HeaderView : UserControl
 
         CountBlock.Opacity = 0.2;
         Dispatcher.UIThread.Post(() => CountBlock.Opacity = 1.0, DispatcherPriority.Render);
+    }
+
+    private void FolderPath_Tapped(object? sender, TappedEventArgs e)
+    {
+        ViewModel.CopyPathCommand.Execute(null);
     }
 
     private void ClearSearchButton_Click(object? sender, RoutedEventArgs e)

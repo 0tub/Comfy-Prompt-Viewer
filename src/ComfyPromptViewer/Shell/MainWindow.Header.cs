@@ -53,9 +53,9 @@ public partial class MainWindow
 
     private async Task CopyFolderPathAsync()
     {
-        if (_session.CurrentFolderPath is { Length: > 0 } folderPath)
+        if (_session.CurrentFolderPath is { Length: > 0 } folderPath && await CopyTextAsync(folderPath))
         {
-            await CopyTextAsync(folderPath);
+            _header.FolderCacheStatus.Show("Path copied");
         }
     }
 

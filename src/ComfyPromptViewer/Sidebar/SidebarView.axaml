@@ -7,7 +7,6 @@
         <Grid RowDefinitions="Auto,*" Margin="16">
             <StackPanel>
                 <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding TitleTip}" Foreground="{DynamicResource TextPrimary}" FontFamily="{DynamicResource FontUI}" FontSize="15" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
-                <TextBlock IsVisible="{Binding IsHeaderDescVisible}" Text="Select an image to inspect its size and prompt." Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" />
             </StackPanel>
 
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0">
@@ -19,12 +18,6 @@
                                    FontFamily="{DynamicResource FontHeading}"
                                    FontSize="16"
                                    FontWeight="Normal" />
-                        <TextBlock
-                                   Text="Pick a tile from the grid."
-                                   Foreground="{DynamicResource EmptyStateSubtext}"
-                                   FontFamily="{DynamicResource FontUI}"
-                                   FontSize="11"
-                                   Margin="0,4,0,0" />
                     </StackPanel>
 
                      <Grid Name="ContentGrid" RowDefinitions="350,*" IsVisible="{Binding HasItem}">
@@ -51,9 +44,9 @@
                                                                                                 Text="PROMPT"
                                             Foreground="{DynamicResource TextMuted}"
                                             FontFamily="{DynamicResource FontUI}"
-                                            FontSize="9"
+                                            FontSize="10"
                                             FontWeight="Medium"
-                                            LetterSpacing="1.5"
+                                            LetterSpacing="1"
                                             VerticalAlignment="Center" />
                                  <!-- "Copied!" Toast Badge for Positive Prompt -->
                                  <Border Grid.Column="1"
@@ -190,9 +183,9 @@
                                                          Text="NEGATIVE PROMPT"
                                                          Foreground="{DynamicResource TextMuted}"
                                                          FontFamily="{DynamicResource FontUI}"
-                                                         FontSize="9"
+                                                         FontSize="10"
                                                          FontWeight="Medium"
-                                                         LetterSpacing="1.5"
+                                                         LetterSpacing="1"
                                                          VerticalAlignment="Center" />
                                               <Grid Width="14" Height="14" VerticalAlignment="Center">
                                                   <TextBlock Text="{Binding NegativeArrow}"
@@ -327,38 +320,38 @@
                                       Padding="12">
                                   <StackPanel Spacing="10">
                                       <!-- Resolution Row -->
-                                      <Grid ColumnDefinitions="75,*">
-                                          <TextBlock Grid.Column="0" Text="RESOLUTION" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="9" FontWeight="Medium" LetterSpacing="1.5" />
+                                      <Grid ColumnDefinitions="90,*">
+                                          <TextBlock Grid.Column="0" Text="RESOLUTION" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="10" FontWeight="Medium" LetterSpacing="1" />
                                           <TextBlock Grid.Column="1" Text="{Binding Dimensions}" Foreground="{DynamicResource TextPrimary}" FontFamily="{DynamicResource FontMono}" FontWeight="Normal" FontSize="11" VerticalAlignment="Center" />
                                       </Grid>
 
                                      <!-- Tool Row -->
-                                     <Grid ColumnDefinitions="75,*" IsVisible="{Binding HasTool}">
-                                         <TextBlock Grid.Column="0" Text="TOOL" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="9" FontWeight="Medium" LetterSpacing="1.5" />
+                                     <Grid ColumnDefinitions="90,*" IsVisible="{Binding HasTool}">
+                                         <TextBlock Grid.Column="0" Text="TOOL" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="10" FontWeight="Medium" LetterSpacing="1" />
                                          <TextBlock Grid.Column="1" Text="{Binding Tool}" Foreground="{DynamicResource TextPrimary}" FontFamily="{DynamicResource FontMono}" TextWrapping="Wrap" FontSize="11" FontWeight="Normal" VerticalAlignment="Center" />
                                      </Grid>
 
                                      <!-- Model Row -->
-                                     <Grid ColumnDefinitions="75,*" IsVisible="{Binding HasModel}">
-                                         <TextBlock Grid.Column="0" Text="MODEL" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="9" FontWeight="Medium" LetterSpacing="1.5" />
-                                         <TextBlock Grid.Column="1" Text="{Binding Model}" Classes="sidebar-value search-link" TextWrapping="Wrap" HorizontalAlignment="Left" PointerPressed="SearchValue_PointerPressed" ToolTip.Tip="Find images with this model" />
+                                     <Grid ColumnDefinitions="90,*" IsVisible="{Binding HasModel}">
+                                         <TextBlock Grid.Column="0" Text="MODEL" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="10" FontWeight="Medium" LetterSpacing="1" />
+                                         <TextBlock Grid.Column="1" Text="{Binding Model}" Classes="sidebar-value search-link" TextTrimming="PrefixCharacterEllipsis" HorizontalAlignment="Left" PointerPressed="SearchValue_PointerPressed" ToolTip.Tip="{Binding Model}" />
                                      </Grid>
 
                                      <!-- Lora Row -->
-                                     <Grid ColumnDefinitions="75,*" IsVisible="{Binding HasLora}">
-                                         <TextBlock Grid.Column="0" Text="LORA" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="9" FontWeight="Medium" LetterSpacing="1.5" />
+                                     <Grid ColumnDefinitions="90,*" IsVisible="{Binding HasLora}">
+                                         <TextBlock Grid.Column="0" Text="LORA" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="10" FontWeight="Medium" LetterSpacing="1" />
                                          <WrapPanel Grid.Column="1" Name="LoraList" VerticalAlignment="Center" />
                                      </Grid>
 
                                      <!-- Sampler Row -->
-                                     <Grid ColumnDefinitions="75,*" IsVisible="{Binding HasSampler}">
-                                         <TextBlock Grid.Column="0" Text="SAMPLER" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="9" FontWeight="Medium" LetterSpacing="1.5" />
+                                     <Grid ColumnDefinitions="90,*" IsVisible="{Binding HasSampler}">
+                                         <TextBlock Grid.Column="0" Text="SAMPLER" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="10" FontWeight="Medium" LetterSpacing="1" />
                                          <TextBlock Grid.Column="1" Text="{Binding Sampler}" Classes="sidebar-value search-link" TextWrapping="Wrap" HorizontalAlignment="Left" PointerPressed="SearchValue_PointerPressed" ToolTip.Tip="Find images with this sampler" />
                                      </Grid>
 
                                      <!-- Seed Row -->
-                                     <Grid ColumnDefinitions="75,*" IsVisible="{Binding HasSeed}">
-                                         <TextBlock Grid.Column="0" Text="SEED" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="9" FontWeight="Medium" LetterSpacing="1.5" />
+                                     <Grid ColumnDefinitions="90,*" IsVisible="{Binding HasSeed}">
+                                         <TextBlock Grid.Column="0" Text="SEED" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="10" FontWeight="Medium" LetterSpacing="1" />
                                          <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6" VerticalAlignment="Center">
                                              <TextBlock Grid.Column="0" Text="{Binding Seed}" Classes="sidebar-value search-link" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" PointerPressed="SearchValue_PointerPressed" ToolTip.Tip="Find images with this seed" />
                                              <Button Grid.Column="1" Content="{Binding SeedCopyLabel}" Command="{Binding CopySeedCommand}" IsEnabled="{Binding CanCopySeed}" Padding="6,3" FontSize="10" Background="{DynamicResource SurfaceElevated}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" VerticalAlignment="Center" AutomationProperties.Name="Copy seed">
@@ -372,20 +365,20 @@
                                      </Grid>
 
                                      <!-- Settings Row -->
-                                     <Grid ColumnDefinitions="75,*" IsVisible="{Binding HasSettings}">
-                                         <TextBlock Grid.Column="0" Text="SETTINGS" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="9" FontWeight="Medium" LetterSpacing="1.5" />
+                                     <Grid ColumnDefinitions="90,*" IsVisible="{Binding HasSettings}">
+                                         <TextBlock Grid.Column="0" Text="SETTINGS" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="10" FontWeight="Medium" LetterSpacing="1" />
                                          <TextBlock Grid.Column="1" Text="{Binding Settings}" Foreground="{DynamicResource TextPrimary}" FontFamily="{DynamicResource FontMono}" TextWrapping="Wrap" FontSize="11" FontWeight="Normal" VerticalAlignment="Center" />
                                      </Grid>
 
                                      <!-- Resources Row -->
-                                     <Grid ColumnDefinitions="75,*" IsVisible="{Binding HasResources}">
-                                         <TextBlock Grid.Column="0" Text="RESOURCES" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="9" FontWeight="Medium" LetterSpacing="1.5" />
+                                     <Grid ColumnDefinitions="90,*" IsVisible="{Binding HasResources}">
+                                         <TextBlock Grid.Column="0" Text="RESOURCES" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="10" FontWeight="Medium" LetterSpacing="1" />
                                          <TextBlock Grid.Column="1" Text="{Binding Resources}" Foreground="{DynamicResource TextPrimary}" FontFamily="{DynamicResource FontMono}" TextWrapping="Wrap" FontSize="11" FontWeight="Normal" VerticalAlignment="Center" />
                                      </Grid>
 
                                      <!-- Date Row -->
-                                     <Grid ColumnDefinitions="75,*">
-                                         <TextBlock Grid.Column="0" Text="DATE" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="9" FontWeight="Medium" LetterSpacing="1.5" />
+                                     <Grid ColumnDefinitions="90,*">
+                                         <TextBlock Grid.Column="0" Text="DATE" Foreground="{DynamicResource TextMuted}" FontFamily="{DynamicResource FontUI}" VerticalAlignment="Center" FontSize="10" FontWeight="Medium" LetterSpacing="1" />
                                          <TextBlock Grid.Column="1" Text="{Binding Date}" Foreground="{DynamicResource TextPrimary}" FontFamily="{DynamicResource FontMono}" FontSize="11" FontWeight="Normal" VerticalAlignment="Center" />
                                      </Grid>
                                  </StackPanel>

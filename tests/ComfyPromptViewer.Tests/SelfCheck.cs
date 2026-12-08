@@ -2068,8 +2068,18 @@ public class SelfCheck
         gallery.SelectItem(items[2]);
         Check(gallery.MoveSelection(1) == 3 && gallery.ActiveItem == items[3] && gallery.Selection.Count == 1,
             "Expected an arrow key to select the next item alone.");
-        Check(gallery.MoveSelection(100) == 4 && gallery.MoveSelection(-100) == 0,
-            "Expected arrow keys to stop at the ends of the list.");
+        // Three columns: rows [0 1 2] [3 4].
+        gallery.SelectItem(items[1]);
+        Check(gallery.MoveSelection(-3) == -1 && gallery.ActiveItem == items[1],
+            "Expected Up from the top row to stay put.");
+        Check(gallery.MoveSelection(3) == 4, "Expected Down to move one row.");
+        Check(gallery.MoveSelection(3) == -1 && gallery.MoveSelection(1) == -1 && gallery.ActiveItem == items[4],
+            "Expected Down from the last row and Right from the last item to stay put.");
+        gallery.SelectItem(items[2]);
+        Check(gallery.MoveSelection(3) == 4, "Expected Down into a shorter last row to land on its last item.");
+        gallery.SelectItem(items[0]);
+        Check(gallery.MoveSelection(-1) == -1 && gallery.ActiveItem == items[0],
+            "Expected Left from the first item to stay put.");
         gallery.SelectItem(null);
         Check(gallery.MoveSelection(-1) == 4, "Expected Left or Up with nothing selected to start from the last item.");
         gallery.SelectItem(null);
@@ -2150,7 +2160,7 @@ public class SelfCheck
 
         Check(header.SortMode == SortMode.NewestFirst && header.SearchScope == SearchScope.All && !header.HasSearchText,
             "Expected a new header to sort newest first, search all fields, and show no search text.");
-        Check(header.TileSizeText == "120" && header.IsClearCacheEnabled && !header.IsCopyPathVisible,
+        Check(header.TileSizeText == "120px" && header.IsClearCacheEnabled,
             "Expected a new header to show the saved tile size with no folder open.");
 
         var sorts = new List<SortMode>();
@@ -2184,7 +2194,7 @@ public class SelfCheck
         header.TileSizeChanged += sizes.Add;
         header.TileSize = 200;
         header.SyncTileSize(160);
-        Check(sizes.Count == 1 && sizes[0] == 200 && header.TileSize == 160 && header.TileSizeText == "160",
+        Check(sizes.Count == 1 && sizes[0] == 200 && header.TileSize == 160 && header.TileSizeText == "160px",
             "Expected a dragged tile size to be reported, and a clamp the window settled on to be shown without being reported.");
 
         var includeRequests = new List<bool>();
@@ -2196,7 +2206,7 @@ public class SelfCheck
 
         header.SetFolder("output", "/a/b/output");
         header.SetCountText("12 images");
-        Check(header.FolderTitle == "output" && header.FolderPath == "/a/b/output" && header.IsCopyPathVisible &&
+        Check(header.FolderTitle == "output" && header.FolderPath == "/a/b/output" &&
               header.CountText == "12 images",
             "Expected an opened folder to show its name, path and count.");
     }
@@ -2335,7 +2345,7 @@ public class SelfCheck
         Check(!sidebar.IsPromptExpanded, "Expected a new image's prompt to start unexpanded.");
 
         sidebar.Clear();
-        Check(sidebar.IsEmpty && sidebar.Title == "Metadata" && !sidebar.HasPrompt && sidebar.IsHeaderDescVisible,
+        Check(sidebar.IsEmpty && sidebar.Title == "Metadata" && !sidebar.HasPrompt,
             "Expected clearing the sidebar to return to its empty state.");
     }
 

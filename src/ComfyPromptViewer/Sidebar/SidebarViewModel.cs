@@ -13,7 +13,8 @@ namespace ComfyPromptViewer;
 // selection, the LoRA links); the host owns which image is selected and feeds it in.
 public sealed class SidebarViewModel : ObservableObject
 {
-    public const double CollapsedPromptMaxHeight = 168;
+    // The prompt box's 8 + 8 padding plus 7 whole lines at its LineHeight of 20.4, so the fade never cuts a line.
+    public const double CollapsedPromptMaxHeight = 16 + 7 * 20.4;
     // Intentional heuristics: they avoid a text layout pass. Use the measured rendered height if sidebar widths
     // become less predictable.
     private const int LongPromptCharacterThreshold = 500;
@@ -27,7 +28,6 @@ public sealed class SidebarViewModel : ObservableObject
     private bool _isEmpty = true;
     private string _title = "Metadata";
     private string? _titleTip;
-    private bool _isHeaderDescVisible = true;
     private string _dimensions = "";
     private string _tool = "";
     private string _model = "";
@@ -110,7 +110,6 @@ public sealed class SidebarViewModel : ObservableObject
     public bool HasItem => !_isEmpty;
     public string Title => _title;
     public string? TitleTip => _titleTip;
-    public bool IsHeaderDescVisible => _isHeaderDescVisible;
     public string Dimensions => _dimensions;
     public string Tool => _tool;
     public bool HasTool => !string.IsNullOrWhiteSpace(_tool);
@@ -174,7 +173,6 @@ public sealed class SidebarViewModel : ObservableObject
         var metadata = item.Metadata;
         Set(ref _title, item.FileName, nameof(Title));
         Set(ref _titleTip, item.Path, nameof(TitleTip));
-        Set(ref _isHeaderDescVisible, false, nameof(IsHeaderDescVisible));
         Set(ref _dimensions, metadata.DimensionsText, nameof(Dimensions));
         Set(ref _tool, metadata.Tool, nameof(Tool), nameof(HasTool));
         Set(ref _model, metadata.Model, nameof(Model), nameof(HasModel));
@@ -207,7 +205,6 @@ public sealed class SidebarViewModel : ObservableObject
         SetEmpty(true);
         Set(ref _title, "Metadata", nameof(Title));
         Set<string?>(ref _titleTip, null, nameof(TitleTip));
-        Set(ref _isHeaderDescVisible, true, nameof(IsHeaderDescVisible));
         _prompt = "";
         _negativePrompt = "";
         _hasNegativePrompt = false;

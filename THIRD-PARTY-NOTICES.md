@@ -10,7 +10,7 @@ projects (Skia, FreeType, libpng, libjpeg-turbo, libwebp, zlib, ICU and others).
 notices are reproduced verbatim in
 [third-party/SkiaSharp-HarfBuzzSharp-THIRD-PARTY-NOTICES.txt](third-party/SkiaSharp-HarfBuzzSharp-THIRD-PARTY-NOTICES.txt).
 
-The .NET 10.0.11 runtime pack carries a further set of upstream notices. They are
+The .NET 10.0.15 runtime pack carries a further set of upstream notices. They are
 reproduced verbatim in
 [third-party/DotNet-Runtime-THIRD-PARTY-NOTICES.txt](third-party/DotNet-Runtime-THIRD-PARTY-NOTICES.txt).
 
@@ -317,7 +317,7 @@ SOFTWARE.
 
 ## .NET Runtime
 
-Packaged builds are self-contained and embed the .NET 10.0.11 runtime. The runtime
+Packaged builds are self-contained and embed the .NET 10.0.15 runtime. The runtime
 pack's additional notices are reproduced verbatim in
 [third-party/DotNet-Runtime-THIRD-PARTY-NOTICES.txt](third-party/DotNet-Runtime-THIRD-PARTY-NOTICES.txt).
 

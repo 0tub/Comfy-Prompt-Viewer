@@ -51,8 +51,8 @@
                                        Classes="muted"
                                        FontSize="12"
                                        TextTrimming="CharacterEllipsis" />
-                            <!-- Its own line, so nothing sits beside the size text to be pushed when that text changes. -->
-                            <TextBlock Text="{Binding Hint}"
+                            <TextBlock Text="{Binding VideoUnavailableText}"
+                                       IsVisible="{Binding VideoUnavailableText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                        Classes="muted"
                                        FontSize="11"
                                        Opacity="0.6"
@@ -151,7 +151,7 @@
                                 Command="{Binding TogglePauseCommand}"
                                 Focusable="False"
                                 AutomationProperties.Name="Play or pause video"
-                                ToolTip.Tip="Play / pause (Space)">
+                                ToolTip.Tip="Play / pause">
                             <!-- A fixed 24x24 canvas centers each icon by its grid, not its own bounds. A stretched Path
                                  pinned the narrow pause glyph to the left of its box. Fill follows the button's foreground,
                                  so hover highlights it like the other buttons. -->
