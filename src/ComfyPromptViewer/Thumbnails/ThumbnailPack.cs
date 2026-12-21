@@ -302,6 +302,8 @@ internal sealed class ThumbnailPack : IDisposable
     {
         var recordBytes = _indexLength - HeaderSize;
         var recordCount = (int)(recordBytes / IndexRecordSize);
+        // The next append overwrites a record torn by a crash. After it, every later record would be misaligned.
+        _indexLength = HeaderSize + (long)recordCount * IndexRecordSize;
         if (recordCount <= 0)
         {
             return;

@@ -257,6 +257,35 @@ public class SelfCheck
         Assert.Equal("/pics/A.png", Assert.Single(catalog.Items).Path);
     }
 
+    [Fact]
+    public void ThumbnailIndexRecoversFromATornRecord()
+    {
+        var directory = Directory.CreateTempSubdirectory("cpv-torn-").FullName;
+        var before = ThumbnailPack.CreateKey("before", 1, 240);
+        var after = ThumbnailPack.CreateKey("after", 1, 240);
+        using (var pack = new ThumbnailPack(directory))
+        {
+            Assert.True(pack.Write(before, [1]));
+        }
+
+        using (var index = new FileStream(Path.Combine(directory, "thumbnails.idx"), FileMode.Append))
+        {
+            index.Write(new byte[10]);
+        }
+
+        using (var pack = new ThumbnailPack(directory))
+        {
+            Assert.True(pack.Write(after, [2]));
+        }
+
+        using (var pack = new ThumbnailPack(directory))
+        {
+            Assert.True(pack.Contains(before) && pack.Contains(after));
+        }
+
+        DeleteDirectoryQuietly(directory);
+    }
+
     // One ordered pass, not 38 independent facts: the checks share the static fixtures above, and several
     // hand the next one the state it expects (a held cache-write slot, a populated pack).
     [Fact]
