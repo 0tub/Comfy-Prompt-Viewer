@@ -92,10 +92,13 @@ public partial class MainWindow
                 await CopyTextAsync(item.Path);
                 break;
             case ImageAction.Delete:
+                var videoReleased = LargePreview.StopVideo();
                 LargePreview.Hide();
                 // Only a recoverable single delete goes ahead unconfirmed.
                 if ((actionItems.Length == 1 && FileOperations.DeleteIsRecoverable) || await ConfirmDeleteAsync(actionItems.Length))
                 {
+                    // Windows cannot delete a video while the player has it open.
+                    await videoReleased;
                     DeleteImages(actionItems);
                 }
                 break;

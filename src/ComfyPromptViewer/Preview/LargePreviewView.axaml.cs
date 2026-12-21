@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -125,7 +126,7 @@ public partial class LargePreviewView : UserControl
     }
 
     // The selection went away (a folder closed) while the overlay was up; a playing video must not keep going.
-    public void StopVideo() => _viewModel.StopVideo();
+    public Task StopVideo() => _viewModel.StopVideo();
 
     // Detaches the overlay from a bitmap that is about to be disposed.
     public void ClearImage()

@@ -115,7 +115,7 @@ internal static class VideoPlayback
     }
 
     // Plays a video in the large preview, looping, with sound.
-    internal sealed class Preview : IDisposable
+    internal sealed class Preview
     {
         private readonly object _gate = new();
         private FrameSource? _source;
@@ -158,7 +158,7 @@ internal static class VideoPlayback
                 return preview;
             }
 
-            preview.Dispose();
+            preview.CloseAsync().Wait();
             return null;
         }
 
@@ -224,28 +224,26 @@ internal static class VideoPlayback
             }
         }
 
-        public void Dispose()
+        // Completes once libvlc has let go of the file.
+        public Task CloseAsync()
         {
             _frameShown = null;
             WriteableBitmap? bitmap;
             lock (_gate)
             {
-                if (_disposed)
-                {
-                    return;
-                }
-
                 _disposed = true;
                 bitmap = _bitmap;
             }
 
             // Stopping joins libvlc's decode and audio threads, so keep it off the UI thread.
             var source = _source;
-            DebugLog.Observe(Task.Run(() =>
+            var closing = Task.Run(() =>
             {
                 source?.Dispose();
                 bitmap?.Dispose();
-            }), "Video preview close for", Path);
+            });
+            DebugLog.Observe(closing, "Video preview close for", Path);
+            return closing;
         }
     }
 

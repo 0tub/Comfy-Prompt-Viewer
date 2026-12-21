@@ -19,6 +19,7 @@ public sealed class LargePreviewViewModel : ObservableObject
     private readonly DispatcherTimer _videoTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private VideoPlayback.Preview? _video;
     private string? _videoPath;
+    private Task _videoOpening = Task.CompletedTask;
     private bool _videoMuted;
     private int _videoVolume = 100;
 
@@ -158,7 +159,8 @@ public sealed class LargePreviewViewModel : ObservableObject
         if (item.IsVideo)
         {
             _videoPath = item.Path;
-            DebugLog.Observe(OpenVideoAsync(item.Path, _videoGate.Begin()), "Video preview open for", item.Path);
+            _videoOpening = OpenVideoAsync(item.Path, _videoGate.Begin());
+            DebugLog.Observe(_videoOpening, "Video preview open for", item.Path);
         }
     }
 
@@ -176,7 +178,7 @@ public sealed class LargePreviewViewModel : ObservableObject
 
         if (generation.IsStale)
         {
-            opened.Dispose();
+            await opened.CloseAsync();
             return;
         }
 
@@ -206,7 +208,8 @@ public sealed class LargePreviewViewModel : ObservableObject
         });
     }
 
-    internal void StopVideo()
+    // Completes once the file is released, also when the video was still opening.
+    internal Task StopVideo()
     {
         _videoGate.Invalidate();
         _videoPath = null;
@@ -214,12 +217,12 @@ public sealed class LargePreviewViewModel : ObservableObject
         SetVideoControlsVisible(false);
         if (_video is not { } video)
         {
-            return;
+            return _videoOpening;
         }
 
         _video = null;
         VideoClosing?.Invoke(video.Bitmap);
-        video.Dispose();
+        return video.CloseAsync();
     }
 
     // Returns false when the key is not a video key or no video is selected, so the caller can handle it.
