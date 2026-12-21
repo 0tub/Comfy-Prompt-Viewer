@@ -2384,6 +2384,16 @@ public class SelfCheck
                 static () => { });
             var menu = new StartMenuViewModel(store, maintenance, appliedThemes.Add);
 
+            var openedFolders = new List<string>();
+            menu.OpenFolderInFileManager = path =>
+            {
+                openedFolders.Add(path);
+                return Task.FromResult(true);
+            };
+            menu.OpenThumbnailCacheCommand.Execute(null);
+            Check(openedFolders.SequenceEqual([ItemThumbnailService.CacheRootDirectory]) && !menu.IsErrorVisible,
+                "Expected Open Thumbnail Cache to open the folder the thumbnails are really in.");
+
             menu.RefreshRecentFolders();
             Check(menu.HasRecentFolders && menu.RecentFolders.Count == 2 && menu.RecentFolders[0].DisplayName == "two",
                 "Expected the recent list to show the newest folder first, named by its leaf.");

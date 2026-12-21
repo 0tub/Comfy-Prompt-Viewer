@@ -41,7 +41,10 @@ public sealed class StartMenuViewModel : ObservableObject
         maintenance.BusyChanged += () => Raise(nameof(IsMaintenanceEnabled));
         ClearAllCachesCommand = new RelayCommand(() => DebugLog.Observe(ClearAllCachesAsync(), "Clear all thumbnail caches"));
         ClearMetadataCacheCommand = new RelayCommand(ClearMetadataCache);
-        OpenAppDataCommand = new RelayCommand(() => DebugLog.Observe(OpenAppDataAsync(), "Open app data folder"));
+        OpenThumbnailCacheCommand = new RelayCommand(() =>
+            DebugLog.Observe(OpenFolderAsync(ThumbnailCacheRoot, "thumbnail cache"), "Open thumbnail cache folder"));
+        OpenAppDataCommand = new RelayCommand(() =>
+            DebugLog.Observe(OpenFolderAsync(AppPaths.LocalDataDirectory, "app data"), "Open app data folder"));
         DismissErrorCommand = new RelayCommand(() => DebugLog.Observe(DismissErrorAsync(), "Dismiss start menu error"));
     }
 
@@ -55,6 +58,7 @@ public sealed class StartMenuViewModel : ObservableObject
 
     public ICommand ClearAllCachesCommand { get; }
     public ICommand ClearMetadataCacheCommand { get; }
+    public ICommand OpenThumbnailCacheCommand { get; }
     public ICommand OpenAppDataCommand { get; }
     public ICommand DismissErrorCommand { get; }
 
@@ -320,26 +324,26 @@ public sealed class StartMenuViewModel : ObservableObject
         }
     }
 
-    private async Task OpenAppDataAsync()
+    private async Task OpenFolderAsync(string folderPath, string name)
     {
         try
         {
-            Directory.CreateDirectory(_maintenance.ThumbnailCacheRoot);
-            if (OpenFolderInFileManager is { } open && await open(AppPaths.LocalDataDirectory))
+            Directory.CreateDirectory(folderPath);
+            if (OpenFolderInFileManager is { } open && await open(folderPath))
             {
-                AdvancedStatus.Show("App data folder opened.");
+                AdvancedStatus.Show($"Opened the {name} folder.");
             }
             else
             {
                 AdvancedStatus.Clear();
-                ShowError("Could not open the app data folder.");
+                ShowError($"Could not open the {name} folder.");
             }
         }
         catch (Exception ex)
         {
-            DebugLog.Write($"Failed to open app data folder: {ex}");
+            DebugLog.Write($"Failed to open the {name} folder: {ex}");
             AdvancedStatus.Clear();
-            ShowError($"Could not open app data: {ex.Message}");
+            ShowError($"Could not open the {name} folder: {ex.Message}");
         }
     }
 

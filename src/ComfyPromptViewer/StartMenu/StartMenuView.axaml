@@ -197,6 +197,16 @@
                                     <TextBlock Text="Thumbnail Cache Location" FontSize="13" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
+                            <Button Classes="menu-maintenance-btn" Command="{Binding OpenThumbnailCacheCommand}" ToolTip.Tip="Open the thumbnail cache folder">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Viewbox Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Classes="line-icon" Data="{x:Static local:LineIcons.Folder}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="Open Thumbnail Cache" FontSize="13" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
                             <Button Classes="menu-maintenance-btn" Command="{Binding ClearMetadataCacheCommand}" ToolTip.Tip="Clear parsed metadata cache">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Viewbox Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
