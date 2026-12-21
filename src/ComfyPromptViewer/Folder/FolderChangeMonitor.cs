@@ -16,9 +16,9 @@ internal sealed class FolderChangeMonitor : IDisposable
     private readonly Action<FolderChangeBatch> _batchReady;
     private readonly Action<Exception> _recoveryRequested;
     private readonly bool _includeSubfolders;
-    private readonly HashSet<string> _pendingAdded = new(StringComparer.OrdinalIgnoreCase);
-    private readonly HashSet<string> _pendingChanged = new(StringComparer.OrdinalIgnoreCase);
-    private readonly HashSet<string> _pendingDeleted = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _pendingAdded = new(FolderNames.PathComparer);
+    private readonly HashSet<string> _pendingChanged = new(FolderNames.PathComparer);
+    private readonly HashSet<string> _pendingDeleted = new(FolderNames.PathComparer);
     private readonly HashSet<string> _pendingFolders = [];
     private bool _batchProcessing;
     private bool _rerunRequested;
@@ -226,10 +226,10 @@ internal sealed class FolderChangeMonitor : IDisposable
                 return;
             }
 
-            var readablePaths = new HashSet<string>(added, StringComparer.OrdinalIgnoreCase);
+            var readablePaths = new HashSet<string>(added, FolderNames.PathComparer);
             readablePaths.UnionWith(changed);
             var entries = await FolderScanner.ReadEntriesAsync(readablePaths, CancellationToken.None);
-            var addedSet = new HashSet<string>(added, StringComparer.OrdinalIgnoreCase);
+            var addedSet = new HashSet<string>(added, FolderNames.PathComparer);
             var addedFiles = new List<ImageFileEntry>();
             var changedFiles = new List<ImageFileEntry>();
             foreach (var entry in entries)

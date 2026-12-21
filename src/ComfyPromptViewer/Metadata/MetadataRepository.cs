@@ -57,7 +57,7 @@ internal sealed class MetadataRepository : IDisposable
         IEnumerable<MetadataLookup> lookups,
         CancellationToken token)
     {
-        var entries = new Dictionary<string, MetadataIndexEntry>(StringComparer.OrdinalIgnoreCase);
+        var entries = new Dictionary<string, MetadataIndexEntry>(FolderNames.PathComparer);
 
         // Keyed by _id so each returned document can be paired back to the fingerprint it must satisfy.
         var pending = new Dictionary<string, MetadataLookup>(StringComparer.Ordinal);
@@ -143,7 +143,7 @@ internal sealed class MetadataRepository : IDisposable
     {
         try
         {
-            var pathSet = new HashSet<string>(paths, StringComparer.OrdinalIgnoreCase);
+            var pathSet = new HashSet<string>(paths, FolderNames.PathComparer);
             if (pathSet.Count == 0)
             {
                 return;
@@ -181,13 +181,13 @@ internal sealed class MetadataRepository : IDisposable
     {
         try
         {
-            var currentSet = new HashSet<string>(currentPaths, StringComparer.OrdinalIgnoreCase);
+            var currentSet = new HashSet<string>(currentPaths, FolderNames.PathComparer);
             if (currentSet.Count == 0)
             {
                 return;
             }
 
-            var folderSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var folderSet = new HashSet<string>(FolderNames.PathComparer);
             foreach (var path in currentSet)
             {
                 var folder = Path.GetDirectoryName(path);
@@ -234,7 +234,7 @@ internal sealed class MetadataRepository : IDisposable
                                 }
 
                                 if (!includeSubfolders &&
-                                    !string.Equals(Path.GetDirectoryName(sourcePath.AsString), folder, StringComparison.OrdinalIgnoreCase))
+                                    !FolderNames.PathComparer.Equals(Path.GetDirectoryName(sourcePath.AsString), folder))
                                 {
                                     continue;
                                 }
@@ -439,7 +439,7 @@ internal sealed class MetadataRepository : IDisposable
     {
         return entry is not null &&
                entry.Build == CurrentBuild &&
-               string.Equals(entry.SourcePath, path, StringComparison.OrdinalIgnoreCase) &&
+               FolderNames.PathComparer.Equals(entry.SourcePath, path) &&
                entry.Fingerprint == fingerprint;
     }
 

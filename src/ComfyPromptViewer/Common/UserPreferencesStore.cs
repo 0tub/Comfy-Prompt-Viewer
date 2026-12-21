@@ -229,7 +229,7 @@ internal sealed class UserPreferencesStore(string appDataDirectory)
 
     private static bool IsSamePath(string left, string right)
     {
-        return string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
+        return FolderNames.PathComparer.Equals(left, right);
     }
 
     private string PathOf(Setting setting) => Path.Combine(appDataDirectory, setting.FileName);

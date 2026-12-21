@@ -242,6 +242,21 @@ public class SelfCheck
         }
     }
 
+    [Fact]
+    public void NamesDifferingByCaseAreTwoImagesOnLinux()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        var catalog = new GalleryCatalog();
+        catalog.Add(CreateImageItem("/pics/A.png"));
+        catalog.Add(CreateImageItem("/pics/a.png"));
+        catalog.RemovePaths(new HashSet<string>(["/pics/a.png"], FolderNames.PathComparer));
+        Assert.Equal("/pics/A.png", Assert.Single(catalog.Items).Path);
+    }
+
     // One ordered pass, not 38 independent facts: the checks share the static fixtures above, and several
     // hand the next one the state it expects (a held cache-write slot, a populated pack).
     [Fact]

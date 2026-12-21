@@ -8,6 +8,10 @@ namespace ComfyPromptViewer;
 // title, its truncated path, and recent-folder rows.
 internal static class FolderNames
 {
+    // Linux file names differ by case, so A.png and a.png are two images there.
+    public static readonly StringComparer PathComparer =
+        OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+
     // Trailing separators and Windows path casing have to land on the same key; otherwise reopening the same
     // folder typed slightly differently would count as a different folder (and build a second thumbnail cache).
     public static string Key(string folderPath)

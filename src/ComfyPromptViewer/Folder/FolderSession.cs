@@ -469,7 +469,7 @@ internal sealed class FolderSession
                     DebugLog.Write($"Folder watcher failed: {exception}");
                     if (ReferenceEquals(monitor, _folderChangeMonitor) &&
                         _folderLoader.IsCurrent(loadGeneration) &&
-                        string.Equals(folderPath, _currentFolderPath, StringComparison.OrdinalIgnoreCase))
+                        FolderNames.PathComparer.Equals(folderPath, _currentFolderPath))
                     {
                         Message?.Invoke("Folder changed rapidly; refreshing...");
                         DebugLog.Observe(OpenFolderAsync(folderPath), "Folder watcher recovery reload");
@@ -517,7 +517,7 @@ internal sealed class FolderSession
             DebugLog.Observe(
                 Task.Run(() => _metadataRepository.DeletePaths(deletedPaths)),
                 "MetadataRepository.DeletePaths");
-            var deletedSet = new HashSet<string>(deletedPaths, StringComparer.OrdinalIgnoreCase);
+            var deletedSet = new HashSet<string>(deletedPaths, FolderNames.PathComparer);
             var removedEntries = _catalog.RemovePaths(deletedSet);
             if (removedEntries.Count > 0)
             {
@@ -534,14 +534,14 @@ internal sealed class FolderSession
         if (addedFiles.Count > 0 || changedFiles.Count > 0)
         {
             var newFiles = new List<ImageFileEntry>(addedFiles.Count + changedFiles.Count);
-            var processedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var processedPaths = new HashSet<string>(FolderNames.PathComparer);
 
             // Small batches keep the catalog ordered as they go, so adds and replacements both avoid a
             // full re-sort. Larger batches swap items in one pass and pay for a single bulk sort.
             var useSortedPlacement = addedFiles.Count + changedFiles.Count <= GalleryListSync.MaxIncrementalChanges;
             var bulkReplacements = useSortedPlacement
                 ? null
-                : new Dictionary<string, ImageItem>(StringComparer.OrdinalIgnoreCase);
+                : new Dictionary<string, ImageItem>(FolderNames.PathComparer);
 
             void ProcessChangedFile(ImageFileEntry imageFile)
             {

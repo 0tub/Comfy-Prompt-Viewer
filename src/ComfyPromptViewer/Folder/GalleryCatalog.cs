@@ -9,7 +9,7 @@ internal sealed class GalleryCatalog
 {
     private readonly List<ImageItem> _items = [];
     private readonly Dictionary<string, ImageItem> _itemsByPath =
-        new(StringComparer.OrdinalIgnoreCase);
+        new(FolderNames.PathComparer);
     private readonly SearchIndex _searchIndex = new();
     private int _loadedMetadataCount;
 
