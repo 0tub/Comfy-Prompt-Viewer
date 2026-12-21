@@ -286,6 +286,24 @@ public class SelfCheck
         DeleteDirectoryQuietly(directory);
     }
 
+    [Fact]
+    public void MenuActsOnlyOnShownSelection()
+    {
+        var gallery = new GalleryViewModel();
+        var items = Enumerable.Range(0, 4).Select(index => CreateImageItem($"/pics/{index}.png", new SourceFingerprint(1, 1))).ToArray();
+        gallery.Items.AddRange(items);
+        gallery.SelectItem(items[0]);
+        gallery.ToggleSelected(items[1]);
+        gallery.ToggleSelected(items[2]);
+        Assert.Equal(items[..3], gallery.ActionItems(items[1]));
+        Assert.Equal([items[3]], gallery.ActionItems(items[3]));
+
+        // A search hides the first selected image.
+        gallery.Items.RemoveAt(0);
+        Assert.Equal(items[1..3], gallery.ActionItems(items[1]));
+        Assert.Equal([items[0]], gallery.ActionItems(items[0]));
+    }
+
     // One ordered pass, not 38 independent facts: the checks share the static fixtures above, and several
     // hand the next one the state it expects (a held cache-write slot, a populated pack).
     [Fact]

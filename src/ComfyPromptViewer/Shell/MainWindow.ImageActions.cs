@@ -44,12 +44,10 @@ public partial class MainWindow
             return;
         }
 
-        var inSelection = _viewModel.Selection.Contains(item);
+        var actionItems = _viewModel.ActionItems(item);
         menu.Configure(
-            inSelection ? _viewModel.Selection.Count : 1,
-            inSelection && _viewModel.Selection.Count > 1
-                ? _viewModel.Selection.Any(selected => selected.Metadata.HasPrompt)
-                : item.Metadata.HasPrompt,
+            actionItems.Length,
+            actionItems.Any(selected => selected.Metadata.HasPrompt),
             item.Metadata.HasNegativePrompt);
     }
 
@@ -60,16 +58,14 @@ public partial class MainWindow
             return;
         }
 
-        ImageItem[] actionItems;
+        var actionItems = _viewModel.ActionItems(item);
         if (_viewModel.Selection.Contains(item))
         {
-            actionItems = _viewModel.Selection.InOrder(_session.Catalog.Items);
             _viewModel.SetActiveItem(item);
         }
         else
         {
             _viewModel.SelectItem(item);
-            actionItems = [item];
         }
 
         switch (action)

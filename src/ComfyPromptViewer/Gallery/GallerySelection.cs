@@ -132,19 +132,6 @@ internal sealed class GallerySelection
         return [.. result];
     }
 
-    public bool Any(Func<ImageItem, bool> predicate)
-    {
-        foreach (var item in _items)
-        {
-            if (predicate(item))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private bool RemoveItem(ImageItem item)
     {
         if (!_items.Remove(item))

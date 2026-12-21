@@ -126,6 +126,14 @@ public sealed class GalleryViewModel
         return index;
     }
 
+    // What a menu opened on this item acts on: the selected images the grid shows when it is one of them, otherwise
+    // just the item. A search can hide part of the selection, and hidden images must not be deleted along.
+    internal ImageItem[] ActionItems(ImageItem item)
+    {
+        var shown = Selection.InOrder(Items);
+        return shown.Contains(item) ? shown : [item];
+    }
+
     // An image left the folder. It can no longer be selected, and if it was the active one the sidebar falls
     // back to another selected image that is not also going away.
     internal void Remove(ImageItem item, IReadOnlySet<string> deletedPaths)
