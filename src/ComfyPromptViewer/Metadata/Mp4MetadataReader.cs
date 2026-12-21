@@ -237,7 +237,7 @@ internal static class Mp4MetadataReader
     {
         try
         {
-            using var document = JsonDocument.Parse(comment);
+            using var document = PromptExtractor.ParseComfyJson(comment);
             if (document.RootElement.ValueKind != JsonValueKind.Object)
             {
                 return;

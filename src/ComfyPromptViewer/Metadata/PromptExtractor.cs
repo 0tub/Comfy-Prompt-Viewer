@@ -26,12 +26,17 @@ public static partial class PromptExtractor
     // JPEG/WebP EXIF comments. Every other text field belongs to editors and screenshot tools (Software, Author,
     // dates, XMP), and taking the longest of those showed them as the prompt.
     private static readonly string[] FallbackPromptKeys = ["prompt", "Description", "UserComment"];
-    [GeneratedRegex(@"\d+")]
+    // Nine digits always fit an int; longer runs are ids, not slots.
+    [GeneratedRegex("[0-9]{1,9}")]
     private static partial Regex SlotNumber { get; }
     [GeneratedRegex(@"\s\(-?\d+(\.\d+)?\)$")]
     private static partial Regex LoraStrengthSuffix { get; }
     [GeneratedRegex(@"embedding:([\p{L}\p{Nd}_.\-]+)", RegexOptions.IgnoreCase)]
     private static partial Regex PromptEmbedding { get; }
+    [GeneratedRegex("""
+        "[^"\\]*(?:\\.[^"\\]*)*"|-?\b(?:NaN|Infinity)\b
+        """)]
+    private static partial Regex StringOrNonFiniteNumber { get; }
     [GeneratedRegex("<lora:([^>]*)>", RegexOptions.IgnoreCase)]
     private static partial Regex LoraTag { get; }
     [GeneratedRegex("<hypernet:([^>]*)>", RegexOptions.IgnoreCase)]
@@ -129,12 +134,19 @@ public static partial class PromptExtractor
         current.Resources = CombineMetadataStrings(current.Resources, settings.Resources);
     }
 
+    // ComfyUI writes NaN and Infinity (a node's "is_changed": [NaN]), which are not JSON; they are read as null.
+    // Strings are matched too, so a prompt containing the word keeps it.
+    internal static JsonDocument ParseComfyJson(string json) =>
+        JsonDocument.Parse(json.Contains("NaN") || json.Contains("Infinity")
+            ? StringOrNonFiniteNumber.Replace(json, match => match.Value[0] == '"' ? match.Value : "null")
+            : json);
+
     // ComfyUI API prompt: node id -> { class_type, inputs, _meta }, where an input is a value or a [node id, output] link.
     private static Found ReadComfyPrompt(string json)
     {
         try
         {
-            using var document = JsonDocument.Parse(json);
+            using var document = ParseComfyJson(json);
             if (document.RootElement.ValueKind != JsonValueKind.Object)
             {
                 return Nothing;
@@ -553,14 +565,23 @@ public static partial class PromptExtractor
     {
         try
         {
-            using var document = JsonDocument.Parse(json);
+            using var document = ParseComfyJson(json);
             if (Child(document.RootElement, "nodes") is not { ValueKind: JsonValueKind.Array } nodes)
             {
                 return Nothing;
             }
 
             // A node's outputs list the ids of the links leaving it; each input names the one link arriving.
-            var byId = nodes.EnumerateArray().ToDictionary(node => Child(node, "id").GetRawText());
+            // Damaged workflows can repeat an id; the first node keeps it.
+            var byId = new Dictionary<string, JsonElement>();
+            foreach (var node in nodes.EnumerateArray())
+            {
+                if (Scalar(Child(node, "id")) is { } id)
+                {
+                    byId.TryAdd(id, node);
+                }
+            }
+
             var origins = new Dictionary<string, string>();
             foreach (var (id, node) in byId)
             {

@@ -161,6 +161,36 @@ public class SelfCheck
         Assert.Equal("Steps 10, CFG 1, Scheduler power_shift, Denoise 1", settings.Settings);
     }
 
+    [Fact]
+    public void NonFiniteNumbersDoNotDropTheGraph()
+    {
+        const string graph = """
+            {"1":{"class_type":"CheckpointLoaderSimple","inputs":{"ckpt_name":"base.safetensors"}},
+             "2":{"class_type":"CLIPTextEncode","inputs":{"text":"a \"NaN\" bread, Infinity pool"}},
+             "3":{"class_type":"KSampler","is_changed":[NaN],"inputs":{"model":["1",0],"positive":["2",0],"seed":7,"cfg":-Infinity}}}
+            """;
+        var fromPng = PromptExtractor.ExtractAll(new Dictionary<string, string> { ["prompt"] = graph });
+        Assert.Equal("a \"NaN\" bread, Infinity pool", fromPng.Prompt);
+        Assert.Equal("base.safetensors", fromPng.GenerationSettings.Model);
+        Assert.Equal("7", fromPng.GenerationSettings.Seed);
+    }
+
+    [Theory]
+    [InlineData("repeated node id", """{"nodes":[{"id":1},{"id":1}]}""")]
+    [InlineData("node without an id", """{"nodes":[{"type":"Note"}]}""")]
+    public void OddWorkflowKeepsTheGraph(string what, string workflow)
+    {
+        var extracted = PromptExtractor.ExtractAll(new Dictionary<string, string>
+        {
+            ["prompt"] = """
+                {"1":{"class_type":"CLIPTextEncode","inputs":{"text":"a red cat"}},
+                 "2":{"class_type":"KSampler","inputs":{"positive":["1",0],"seed":1,"widget_12345678901":1}}}
+                """,
+            ["workflow"] = workflow
+        });
+        Assert.True(extracted.Prompt == "a red cat" && extracted.GenerationSettings.Seed == "1", what);
+    }
+
     // One ordered pass, not 38 independent facts: the checks share the static fixtures above, and several
     // hand the next one the state it expects (a held cache-write slot, a populated pack).
     [Fact]
