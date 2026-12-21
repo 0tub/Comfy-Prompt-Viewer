@@ -191,6 +191,29 @@ public class SelfCheck
         Assert.True(extracted.Prompt == "a red cat" && extracted.GenerationSettings.Seed == "1", what);
     }
 
+    [Fact]
+    public async Task FolderMovedInReportsItsImages()
+    {
+        var root = Directory.CreateTempSubdirectory("cpv-watch-").FullName;
+        var outside = Directory.CreateTempSubdirectory("cpv-outside-").FullName;
+        Directory.CreateDirectory(Path.Combine(outside, "set", "deep"));
+        File.WriteAllBytes(Path.Combine(outside, "set", "a.png"), [1]);
+        File.WriteAllBytes(Path.Combine(outside, "set", "deep", "b.png"), [1]);
+        var batch = new TaskCompletionSource<FolderChangeBatch>();
+        try
+        {
+            using var monitor = new FolderChangeMonitor(root, true, batch.SetResult, batch.SetException);
+            Directory.Move(Path.Combine(outside, "set"), Path.Combine(root, "set"));
+            var added = (await batch.Task.WaitAsync(TimeSpan.FromSeconds(10))).AddedFiles;
+            Assert.Equal(["a.png", "b.png"], added.Select(file => Path.GetFileName(file.Path)).Order());
+        }
+        finally
+        {
+            DeleteDirectoryQuietly(root);
+            DeleteDirectoryQuietly(outside);
+        }
+    }
+
     // One ordered pass, not 38 independent facts: the checks share the static fixtures above, and several
     // hand the next one the state it expects (a held cache-write slot, a populated pack).
     [Fact]
@@ -2019,6 +2042,18 @@ public class SelfCheck
             await session.OpenFolderAsync(Path.Combine(root, "nested"));
             Check(session.Catalog.Count == 1 && session.Catalog.Items[0].FileName == "x.png",
                 "Expected Include subfolders to find the nested image.");
+
+            // A name with a dot looks like a file once the folder is gone; its longer-named neighbour must stay.
+            foreach (var version in new[] { "v1.5", "v1.50" })
+            {
+                Directory.CreateDirectory(Path.Combine(root, "nested", version));
+                File.WriteAllBytes(Path.Combine(root, "nested", version, $"{version}.png"), [1, 2, 3]);
+            }
+            await session.OpenFolderAsync(Path.Combine(root, "nested"));
+            session.ApplyChanges([], [], [Path.Combine(root, "nested", "v1.5")]);
+            Check(session.Catalog.Items.Select(item => item.FileName).SequenceEqual(["v1.50.png", "x.png"]),
+                "Expected deleting a subfolder to remove the images in it and no others.");
+
             string? message = null;
             session.Message += text => message = text;
             Check(!await session.SetIncludeSubfoldersAsync(false) && session.IncludeSubfolders &&

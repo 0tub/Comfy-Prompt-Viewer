@@ -491,7 +491,8 @@ internal sealed class FolderSession
         monitor?.Dispose();
     }
 
-    // Applies files that appeared, changed or went away while the folder was open.
+    // Applies files that appeared, changed or went away while the folder was open. A deleted path can be a folder,
+    // which takes the images in it along.
     public void ApplyChanges(
         IReadOnlyList<ImageFileEntry> addedFiles,
         IReadOnlyList<ImageFileEntry> changedFiles,
@@ -500,6 +501,16 @@ internal sealed class FolderSession
         bool changed = false;
         bool needsSort = false;
         var itemsToScan = new List<ImageItem>();
+
+        var deletedFolders = deletedPaths
+            .Where(path => !MediaFiles.IsSupported(path))
+            .Select(path => path + Path.DirectorySeparatorChar)
+            .ToList();
+        if (deletedFolders.Count > 0)
+        {
+            deletedPaths = [.. deletedPaths, .. _catalog.Items.Select(item => item.Path)
+                .Where(path => deletedFolders.Exists(folder => path.StartsWith(folder, StringComparison.Ordinal)))];
+        }
 
         if (deletedPaths.Count > 0)
         {

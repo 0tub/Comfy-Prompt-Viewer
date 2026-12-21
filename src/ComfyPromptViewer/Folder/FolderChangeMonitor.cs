@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -18,6 +19,7 @@ internal sealed class FolderChangeMonitor : IDisposable
     private readonly HashSet<string> _pendingAdded = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _pendingChanged = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _pendingDeleted = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _pendingFolders = [];
     private bool _batchProcessing;
     private bool _rerunRequested;
     private bool _recoveryQueued;
@@ -61,6 +63,18 @@ internal sealed class FolderChangeMonitor : IDisposable
     {
         if (!MediaFiles.IsSupported(e.FullPath))
         {
+            // A folder moved in raises no events for the images it holds, and images written right after a folder
+            // is created can beat the watch on it, so its contents are listed when the batch is read.
+            if (_includeSubfolders && Directory.Exists(e.FullPath))
+            {
+                lock (_lock)
+                {
+                    if (_disposed) return;
+                    _pendingFolders.Add(e.FullPath);
+                    RestartTimerLocked();
+                }
+            }
+
             return;
         }
 
@@ -94,19 +108,12 @@ internal sealed class FolderChangeMonitor : IDisposable
 
     private void OnDeleted(object sender, FileSystemEventArgs e)
     {
-        // A deleted folder raises no events for the images it held, and it is gone so it cannot be told from a
-        // file; an extensionless name is the best signal left.
-        if (_includeSubfolders && !MediaFiles.IsSupported(e.FullPath) && Path.GetExtension(e.FullPath).Length == 0)
-        {
-            RequestRecovery(new IOException("A subfolder was removed."));
-            return;
-        }
-
         lock (_lock)
         {
             if (_disposed) return;
             _pendingAdded.Remove(e.FullPath);
             _pendingChanged.Remove(e.FullPath);
+            _pendingFolders.Remove(e.FullPath);
             _pendingDeleted.Add(e.FullPath);
             RestartTimerLocked();
         }
@@ -190,6 +197,7 @@ internal sealed class FolderChangeMonitor : IDisposable
             List<string> added;
             List<string> changed;
             List<string> deleted;
+            List<string> folders;
             lock (_lock)
             {
                 if (_disposed)
@@ -200,9 +208,17 @@ internal sealed class FolderChangeMonitor : IDisposable
                 added = [.. _pendingAdded];
                 changed = [.. _pendingChanged];
                 deleted = [.. _pendingDeleted];
+                folders = [.. _pendingFolders];
                 _pendingAdded.Clear();
                 _pendingChanged.Clear();
                 _pendingDeleted.Clear();
+                _pendingFolders.Clear();
+            }
+
+            foreach (var folder in folders.Where(Directory.Exists))
+            {
+                added.AddRange(FolderScanner.EnumerateFiles(folder, includeSubfolders: true, CancellationToken.None)
+                    .Select(file => file.FullName));
             }
 
             if (added.Count == 0 && changed.Count == 0 && deleted.Count == 0)
@@ -244,7 +260,8 @@ internal sealed class FolderChangeMonitor : IDisposable
                     (_rerunRequested ||
                      _pendingAdded.Count > 0 ||
                      _pendingChanged.Count > 0 ||
-                     _pendingDeleted.Count > 0))
+                     _pendingDeleted.Count > 0 ||
+                     _pendingFolders.Count > 0))
                 {
                     _rerunRequested = false;
                     RestartTimerLocked();
@@ -267,6 +284,7 @@ internal sealed class FolderChangeMonitor : IDisposable
             _pendingAdded.Clear();
             _pendingChanged.Clear();
             _pendingDeleted.Clear();
+            _pendingFolders.Clear();
         }
 
         _watcher.EnableRaisingEvents = false;
@@ -280,6 +298,8 @@ internal sealed class FolderChangeMonitor : IDisposable
     }
 }
 
+// DeletedPaths can include folders: once gone, a folder cannot be told from a file, and it raises no events for the
+// images it held.
 internal sealed record FolderChangeBatch(
     IReadOnlyList<ImageFileEntry> AddedFiles,
     IReadOnlyList<ImageFileEntry> ChangedFiles,

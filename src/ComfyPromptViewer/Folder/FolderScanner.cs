@@ -49,7 +49,7 @@ internal static class FolderScanner
         });
     }
 
-    private static IEnumerable<FileInfo> EnumerateFiles(
+    public static IEnumerable<FileInfo> EnumerateFiles(
         string folderPath,
         bool includeSubfolders,
         CancellationToken token)
