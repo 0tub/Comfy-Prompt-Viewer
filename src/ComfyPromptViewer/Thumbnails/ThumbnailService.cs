@@ -18,9 +18,10 @@ internal sealed class ThumbnailService : IDisposable
     private const string FolderCacheDirectoryName = "folders";
     private const string PackFileName = "thumbnails.pack";
     private const string IndexFileName = "thumbnails.idx";
-    // Each write decodes a full-size source (PNG has no scaled decode), so writes run on several cores. Only
-    // the pack append is one at a time, under the pack's own lock.
-    internal static readonly int MaxConcurrentWrites = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+    // Each write decodes a full-size source (PNG has no scaled decode), so writes run in parallel. Only
+    // the pack append is one at a time, under the pack's own lock. Two leaves the CPU to whatever is generating
+    // images meanwhile: four filled a folder in half the time but kept four cores busy throughout.
+    internal static readonly int MaxConcurrentWrites = Math.Clamp(Environment.ProcessorCount / 2, 1, 2);
     private readonly SemaphoreSlim _cacheWriteLimiter = new(MaxConcurrentWrites, MaxConcurrentWrites);
     // Lets only one caller at a time collect every write slot, so two drains cannot each hold some and wait
     // on the other forever.
