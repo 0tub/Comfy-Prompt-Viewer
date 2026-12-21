@@ -12,6 +12,7 @@ public static class LineIcons
     public static Geometry Settings { get; } = Geometry.Parse("M3,6 L8,6 M12,6 L21,6 M8,3 L12,3 L12,9 L8,9 Z M3,17 L14,17 M18,17 L21,17 M14,14 L18,14 L18,20 L14,20 Z");
     public static Geometry Trash { get; } = Geometry.Parse("M3,6 L21,6 M9,6 L9,3 L15,3 L15,6 M5,6 L6,21 L18,21 L19,6 M10,10 L10,17 M14,10 L14,17");
     public static Geometry Pin { get; } = Geometry.Parse("M8,3 L16,3 M10,3 L10,9 L6,14 L18,14 L14,9 L14,3 M12,14 L12,21");
+    public static Geometry ArrowUp { get; } = Geometry.Parse("M12,20 L12,4 M5,11 L12,4 L19,11");
     // Filled rather than stroked, like a media player's.
     public static Geometry Close { get; } = Geometry.Parse("M6,6 L18,18 M18,6 L6,18");
     public static Geometry Play { get; } = Geometry.Parse("M7,4 L20,12 L7,20 Z");

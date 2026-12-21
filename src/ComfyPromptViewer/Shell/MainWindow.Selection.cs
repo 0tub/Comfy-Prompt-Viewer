@@ -30,6 +30,7 @@ public partial class MainWindow
     private void InitializeGallery()
     {
         Gallery.Initialize(this, _viewModel, _thumbnailLoads, _session, _targetTileSize);
+        Gallery.SmoothScrolling = _preferences.LoadSmoothScrolling();
         Gallery.IsPreviewOpen = () => LargePreview.IsOpen;
         Gallery.PreviewRequested += ShowLargePreview;
         Gallery.ItemsApplied += UpdateCountText;

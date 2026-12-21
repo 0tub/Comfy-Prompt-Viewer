@@ -19,6 +19,7 @@ public sealed class StartMenuViewModel : ObservableObject
     private readonly GenerationGate _recentFoldersGate = new();
     private ThemeMode _themeMode;
     private bool _includeSubfolders;
+    private bool _smoothScrolling;
     private bool _prewarmThumbnails;
     private bool _softwareRendering;
     private bool _isAdvancedOpen;
@@ -35,6 +36,7 @@ public sealed class StartMenuViewModel : ObservableObject
         _maintenance = maintenance;
         _applyTheme = applyTheme;
         _themeMode = preferences.LoadThemeMode();
+        _smoothScrolling = preferences.LoadSmoothScrolling();
         _prewarmThumbnails = preferences.LoadPrewarmThumbnails();
         _softwareRendering = preferences.LoadSoftwareRendering();
 
@@ -51,6 +53,7 @@ public sealed class StartMenuViewModel : ObservableObject
     // Opening a folder and flipping Include subfolders change what the window loads, so the host acts on them.
     internal event Action<string>? FolderOpenRequested;
     internal event Action<bool>? IncludeSubfoldersRequested;
+    internal event Action<bool>? SmoothScrollingChanged;
     internal event Action<bool>? PrewarmThumbnailsChanged;
 
     // Set by the view; opening a folder in the file manager needs a window.
@@ -109,6 +112,23 @@ public sealed class StartMenuViewModel : ObservableObject
             Raise();
             _applyTheme(_themeMode);
             _preferences.SaveThemeMode(_themeMode);
+        }
+    }
+
+    public bool SmoothScrolling
+    {
+        get => _smoothScrolling;
+        set
+        {
+            if (_smoothScrolling == value)
+            {
+                return;
+            }
+
+            _smoothScrolling = value;
+            Raise();
+            _preferences.SaveSmoothScrolling(value);
+            SmoothScrollingChanged?.Invoke(value);
         }
     }
 

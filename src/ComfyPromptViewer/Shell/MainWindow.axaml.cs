@@ -79,6 +79,7 @@ public partial class MainWindow : Window
         this.SizeChanged += Window_SizeChangedTrackPlacement;
         this.PositionChanged += Window_PositionChanged;
         this.Opened += MainWindow_Opened;
+        this.Opened += (_, _) => X11OpaqueRegion.Track(this);
     }
 
     private void RestoreWindowPlacement()

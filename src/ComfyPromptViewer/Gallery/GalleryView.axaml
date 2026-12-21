@@ -75,6 +75,29 @@
             </ir:ItemsRepeater>
         </ScrollViewer>
 
+        <!-- Clear of the scroll bar. Not focusable, so using it leaves the keyboard on the selected card. -->
+        <Button Name="BackToTopButton"
+                Classes="zoom-btn"
+                Width="36"
+                Height="36"
+                Margin="0,0,28,16"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Focusable="False"
+                IsVisible="False"
+                Click="BackToTopButton_Click"
+                PointerWheelChanged="GalleryScrollViewer_PointerWheelChanged"
+                ToolTip.Tip="Back to top"
+                ToolTip.Placement="Top"
+                ToolTip.VerticalOffset="-6"
+                AutomationProperties.Name="Back to top">
+            <Viewbox Width="18" Height="18" IsHitTestVisible="False">
+                <Canvas Width="24" Height="24">
+                    <Path Classes="line-icon" Data="{x:Static local:LineIcons.ArrowUp}" />
+                </Canvas>
+            </Viewbox>
+        </Button>
+
         <!-- Gallery Empty State (Search Results) -->
         <StackPanel Name="GalleryEmptyState"
                     VerticalAlignment="Center"

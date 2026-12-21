@@ -19,6 +19,7 @@ public partial class GalleryView : UserControl
     private const double WheelScrollRowsPerNotch = 1.7;
     private const double MinWheelScrollPixels = 180;
     private const double MaxWheelViewportRatio = 0.58;
+    private const double BackToTopViewports = 3;
 
     private readonly record struct ScrollAnchor(ImageItem Item, int OldIndex, double Offset);
 
@@ -29,6 +30,7 @@ public partial class GalleryView : UserControl
     private GalleryViewModel _viewModel = null!;
     private ThumbnailLoadCoordinator _thumbnailLoads = null!;
     private FolderSession _session = null!;
+    private readonly ScrollGlide _glide;
     private AutoScroller? _autoScroller;
     private double _tileSize;
     private double _tileItemExtent;
@@ -37,11 +39,14 @@ public partial class GalleryView : UserControl
     public GalleryView()
     {
         InitializeComponent();
+        _glide = new ScrollGlide(GalleryScrollViewer);
     }
 
     // Physical pixels per DIP for the display the window is on. Feeds the thumbnail decode bucket, so a
     // 120 DIP tile on a 200% monitor decodes 240px instead of a soft 180.
     public double RenderScaling { get; set; } = 1.0;
+
+    internal bool SmoothScrolling { set => _glide.IsSmooth = value; }
 
     // Whether the large preview is up; Space and Enter on a card must leave it alone.
     internal Func<bool>? IsPreviewOpen { get; set; }
@@ -177,15 +182,33 @@ public partial class GalleryView : UserControl
 
         if (resetScroll)
         {
-            _scrollRestoreGate.Invalidate();
-            GalleryScrollViewer.Offset = new Vector(GalleryScrollViewer.Offset.X, 0);
-
+            ScrollToTop();
         }
 
         ItemsApplied?.Invoke();
         QueueViewportSchedule();
 
         ToggleEmptyState(filtered.Count == 0 && catalogCount > 0);
+    }
+
+    private void ScrollToTop()
+    {
+        _scrollRestoreGate.Invalidate();
+        JumpTo(0);
+    }
+
+    private void JumpTo(double offset)
+    {
+        _glide.Stop();
+        GalleryScrollViewer.Offset = GalleryScrollViewer.Offset.WithY(offset);
+    }
+
+    // Glides only the last stretch: the way up can be a thousand rows.
+    private void BackToTopButton_Click(object? sender, RoutedEventArgs e)
+    {
+        _scrollRestoreGate.Invalidate();
+        JumpTo(Math.Min(GalleryScrollViewer.Offset.Y, ViewportHeight));
+        _glide.To(0);
     }
 
     // Brings a card into view and gives it keyboard focus.
@@ -341,6 +364,7 @@ public partial class GalleryView : UserControl
 
     private void EnsureIndexVisible(int index)
     {
+        _glide.Stop();
         var (rowTop, rowBottom) = GetRowBounds(index);
         var viewportHeight = ViewportHeight;
         var currentTop = GalleryScrollViewer.Offset.Y;
@@ -348,11 +372,11 @@ public partial class GalleryView : UserControl
 
         if (rowTop < currentTop)
         {
-            GalleryScrollViewer.Offset = new Vector(GalleryScrollViewer.Offset.X, rowTop);
+            JumpTo(rowTop);
         }
         else if (rowBottom > currentBottom)
         {
-            GalleryScrollViewer.Offset = new Vector(GalleryScrollViewer.Offset.X, rowBottom - viewportHeight);
+            JumpTo(rowBottom - viewportHeight);
         }
     }
 
@@ -396,6 +420,8 @@ public partial class GalleryView : UserControl
             _viewModel.Items.Count,
             _tileItemExtent);
 
+        BackToTopButton.IsVisible = GalleryScrollViewer.Offset.Y > ViewportHeight * BackToTopViewports;
+
         // Background-priority coalescing is the throttle; do not add a second one.
         QueueViewportSchedule();
     }
@@ -408,8 +434,7 @@ public partial class GalleryView : UserControl
         }
 
         var viewportHeight = ViewportHeight;
-        var maxOffset = Math.Max(0, GalleryScrollViewer.Extent.Height - viewportHeight);
-        if (maxOffset <= 0)
+        if (GalleryScrollViewer.Extent.Height <= viewportHeight)
         {
             return;
         }
@@ -417,9 +442,7 @@ public partial class GalleryView : UserControl
         var rowBasedDistance = Math.Max(MinWheelScrollPixels, _tileItemExtent * WheelScrollRowsPerNotch);
         var viewportCap = Math.Max(MinWheelScrollPixels, viewportHeight * MaxWheelViewportRatio);
         var scrollDistance = Math.Min(rowBasedDistance, viewportCap);
-        var nextOffset = Math.Clamp(GalleryScrollViewer.Offset.Y - (e.Delta.Y * scrollDistance), 0, maxOffset);
-
-        GalleryScrollViewer.Offset = new Vector(GalleryScrollViewer.Offset.X, nextOffset);
+        _glide.By(-e.Delta.Y * scrollDistance);
         e.Handled = true;
     }
 
@@ -486,7 +509,7 @@ public partial class GalleryView : UserControl
             ? Math.Max(0, GalleryScrollViewer.Extent.Height - viewportHeight)
             : desiredOffset;
         var restoredOffset = Math.Clamp(desiredOffset, 0, maxOffset);
-        GalleryScrollViewer.Offset = new Vector(GalleryScrollViewer.Offset.X, restoredOffset);
+        JumpTo(restoredOffset);
     }
 
     private async void ToggleEmptyState(bool show)

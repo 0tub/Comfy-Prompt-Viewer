@@ -22,6 +22,7 @@ public partial class MainWindow
         _startMenu = new StartMenuViewModel(_preferences, _cacheMaintenance, ThemeManager.Apply);
         _startMenu.FolderOpenRequested += OpenFolder;
         _startMenu.IncludeSubfoldersRequested += SetIncludeSubfolders;
+        _startMenu.SmoothScrollingChanged += enabled => Gallery.SmoothScrolling = enabled;
         _startMenu.PrewarmThumbnailsChanged += _session.SetPrewarmThumbnails;
         StartMenu.Initialize(_startMenu);
     }

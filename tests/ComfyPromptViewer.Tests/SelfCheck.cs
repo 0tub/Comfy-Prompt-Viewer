@@ -304,6 +304,23 @@ public class SelfCheck
         Assert.Equal([items[0]], gallery.ActionItems(items[0]));
     }
 
+    [Theory]
+    [InlineData(60)]
+    [InlineData(144)]
+    public void WheelGlideArrivesQuicklyWithoutOvershooting(int framesPerSecond)
+    {
+        double offset = 0, seconds = 0;
+        while (offset != 250)
+        {
+            var next = ScrollGlide.Step(offset, 250, 1.0 / framesPerSecond);
+            Assert.InRange(next, offset, 250);
+            offset = next;
+            seconds += 1.0 / framesPerSecond;
+        }
+
+        Assert.InRange(seconds, 0.2, 0.4);
+    }
+
     // One ordered pass, not 38 independent facts: the checks share the static fixtures above, and several
     // hand the next one the state it expects (a held cache-write slot, a populated pack).
     [Fact]
@@ -2419,6 +2436,13 @@ public class SelfCheck
             Check(appliedThemes.Count == 1 && appliedThemes[0] == ThemeMode.DarkBlue &&
                   store.LoadThemeMode() == ThemeMode.DarkBlue,
                 "Expected a theme change to apply and persist once, and out-of-range indexes to be ignored.");
+
+            bool? smooth = null;
+            menu.SmoothScrollingChanged += enabled => smooth = enabled;
+            Check(menu.SmoothScrolling, "Expected smooth scrolling to be on until it is turned off.");
+            menu.SmoothScrolling = false;
+            Check(smooth == false && !store.LoadSmoothScrolling(),
+                "Expected switching smooth scrolling off to persist and tell the host.");
 
             bool? prewarm = null;
             menu.PrewarmThumbnailsChanged += enabled => prewarm = enabled;

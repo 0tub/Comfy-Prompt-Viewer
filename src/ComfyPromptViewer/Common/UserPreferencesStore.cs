@@ -19,6 +19,7 @@ internal sealed class UserPreferencesStore(string appDataDirectory)
     private static readonly Setting IncludeSubfoldersSetting = new("include-subfolders.txt", "include-subfolders setting");
     private static readonly Setting PrewarmThumbnailsSetting = new("prewarm-thumbnails.txt", "prewarm-thumbnails setting");
     private static readonly Setting SoftwareRenderingSetting = new("software-rendering.txt", "software-rendering setting");
+    private static readonly Setting SmoothScrollingSetting = new("smooth-scrolling.txt", "smooth-scrolling setting");
     private static readonly Setting ThemeModeSetting = new("theme-mode.txt", "theme mode");
     private static readonly Setting WindowPlacementSetting = new("window-placement.txt", "window placement");
     private static readonly Setting SidebarWidthSetting = new("sidebar-width.txt", "sidebar width");
@@ -48,6 +49,10 @@ internal sealed class UserPreferencesStore(string appDataDirectory)
     public bool LoadSoftwareRendering() => ReadBool(SoftwareRenderingSetting) ?? false;
 
     public void SaveSoftwareRendering(bool value) => WriteBool(SoftwareRenderingSetting, value);
+
+    public bool LoadSmoothScrolling() => ReadBool(SmoothScrollingSetting) ?? true;
+
+    public void SaveSmoothScrolling(bool value) => WriteBool(SmoothScrollingSetting, value);
 
     public ThemeMode LoadThemeMode()
     {
