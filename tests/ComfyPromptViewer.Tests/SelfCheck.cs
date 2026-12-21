@@ -214,6 +214,34 @@ public class SelfCheck
         }
     }
 
+    [Fact]
+    public void SecondMetadataRepositoryLeavesTheFirstOnesFileAlone()
+    {
+        var directory = Directory.CreateTempSubdirectory("cpv-two-windows-").FullName;
+        var fingerprint = new SourceFingerprint(1, 1);
+        MetadataIndexEntry Entry(string path) => MetadataRepository.CreateEntry(
+            path, fingerprint, ImageMetadata.From(new ImageReadResult(1, 1, []), new ExtractedPromptMetadata()));
+        try
+        {
+            using (var first = new MetadataRepository(directory))
+            using (var second = new MetadataRepository(directory))
+            {
+                first.Save(Entry("/pics/first.png"));
+                second.Save(Entry("/pics/second.png"));
+                Assert.True(second.TryLoad("/pics/second.png", fingerprint, out _));
+                Assert.Throws<IOException>(second.Clear);
+            }
+
+            using var reopened = new MetadataRepository(directory);
+            Assert.True(reopened.TryLoad("/pics/first.png", fingerprint, out _));
+            Assert.False(reopened.TryLoad("/pics/second.png", fingerprint, out _));
+        }
+        finally
+        {
+            DeleteDirectoryQuietly(directory);
+        }
+    }
+
     // One ordered pass, not 38 independent facts: the checks share the static fixtures above, and several
     // hand the next one the state it expects (a held cache-write slot, a populated pack).
     [Fact]

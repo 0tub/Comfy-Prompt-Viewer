@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 using LiteDB;
+using Microsoft.Win32.SafeHandles;
 
 namespace ComfyPromptViewer;
 
@@ -16,6 +17,7 @@ internal sealed class MetadataRepository : IDisposable
     private const string CollectionName = "metadata";
     private readonly object _lock = new();
     private readonly string _databasePath;
+    private SafeFileHandle? _ownerLock;
     private LiteDatabase? _database;
     private ILiteCollection<BsonDocument>? _collection;
     private bool _disposed;
@@ -263,6 +265,11 @@ internal sealed class MetadataRepository : IDisposable
     {
         lock (_lock)
         {
+            if (!TryOwnDatabase())
+            {
+                throw new IOException("another Comfy Prompt Viewer window is using it.");
+            }
+
             CloseDatabase();
 
             if (File.Exists(_databasePath))
@@ -308,8 +315,8 @@ internal sealed class MetadataRepository : IDisposable
             return _collection;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(_databasePath)!);
-        var database = new LiteDatabase($"Filename={_databasePath};Connection=direct");
+        // A second window keeps its metadata in memory; it reads the prompts from the files again.
+        var database = new LiteDatabase(TryOwnDatabase() ? $"Filename={_databasePath};Connection=direct" : "Filename=:memory:");
         var collection = database.GetCollection(CollectionName);
         collection.EnsureIndex("SourcePath", "$.SourcePath");
         collection.EnsureIndex("FolderPath", "$.FolderPath");
@@ -317,6 +324,32 @@ internal sealed class MetadataRepository : IDisposable
         _database = database;
         _collection = collection;
         return _collection;
+    }
+
+    // LiteDB does not keep a second process out of the file on Linux, and two writers lose each other's rows.
+    // Held until this repository is disposed.
+    private bool TryOwnDatabase()
+    {
+        if (_ownerLock is not null)
+        {
+            return true;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(_databasePath)!);
+        try
+        {
+            _ownerLock = File.OpenHandle(
+                Path.ChangeExtension(_databasePath, ".lock"),
+                FileMode.OpenOrCreate,
+                FileAccess.Write,
+                FileShare.None);
+            return true;
+        }
+        catch (IOException)
+        {
+            DebugLog.Write("Metadata cache is in use by another window; keeping this window's metadata in memory.");
+            return false;
+        }
     }
 
     private void CloseDatabase()
@@ -421,6 +454,7 @@ internal sealed class MetadataRepository : IDisposable
 
             _disposed = true;
             CloseDatabase();
+            _ownerLock?.Dispose();
         }
     }
 
